@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青森・仙台 旅遊行程表 2026</title>
+<style>
+  :root {
+    --paper: #F7F3EC;
+    --card: #FFFEFC;
+    --border: #E8E0D3;
+    --ink: #2B2620;
+    --muted: #7A7163;
+    --faint: #9A8F7D;
+    --pine: #1F4D3D;
+    --pine-tint: #F3F6EE;
+    --pine-soft: #E4EFE5;
+    --plum: #8B3A4A;
+    --plum-tint: #F8F0EC;
+    --plum-soft: #F1E3E7;
+    --amber: #C77B3F;
+    --warn-bg: #F6DCDC;
+    --warn-ink: #8B2E2E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans TC", sans-serif;
+    line-height: 1.5;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  /* Header */
+  header { margin-bottom: 22px; }
+  .h-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .h-emoji { font-size: 22px; }
+  h1 {
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .h-dates {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    margin-bottom: 10px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .pill-aomori { background: var(--pine-soft); color: var(--pine); }
+  .pill-sendai { background: var(--plum-soft); color: var(--plum); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .pill-ok { background: var(--pine-soft); color: var(--pine); }
+  .pill-default { background: #EFE7D8; color: #6B5B3E; }
+  .hotel-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+    background: #EFE9DC;
+    padding: 4px;
+    border-radius: 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--faint);
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* View toggle inside itinerary tab */
+  .view-toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .view-btn {
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .view-btn.active {
+    background: var(--ink);
+    color: var(--card);
+    border-color: var(--ink);
+  }
+
+  /* Day selector chips */
+  .day-chips { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+  .day-chip {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .day-chip.active.aomori { background: var(--pine); border-color: var(--pine); color: #fff; }
+  .day-chip.active.sendai { background: var(--plum); border-color: var(--plum); color: #fff; }
+
+  /* Day card */
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .day-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .day-head.aomori { background: var(--pine-tint); }
+  .day-head.sendai { background: var(--plum-tint); }
+  .day-num {
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .day-num.aomori { color: var(--pine); }
+  .day-num.sendai { color: var(--plum); }
+  .day-date { font-size: 13px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .day-title { font-size: 13px; color: var(--ink); font-weight: 600; margin-left: auto; }
+  .day-body { padding: 18px 20px 20px; }
+  .day-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; font-style: italic; }
+
+  .time-block { margin-bottom: 18px; }
+  .time-block:last-child { margin-bottom: 0; }
+  .tb-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .tb-label.aomori { color: var(--pine); }
+  .tb-label.sendai { color: var(--plum); }
+
+  .item-row { display: flex; gap: 12px; margin-bottom: 10px; }
+  .item-row:last-child { margin-bottom: 0; }
+  .item-time {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    min-width: 46px;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+  .item-body { flex: 1; min-width: 0; }
+  .item-text { font-size: 14px; color: var(--ink); line-height: 1.45; font-weight: 500; }
+  .item-text a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--faint);
+  }
+  .item-text a:hover { border-bottom-color: var(--ink); }
+  .map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    color: var(--amber);
+    text-decoration: none;
+    margin-left: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .map-link:hover { text-decoration: underline; }
+  .item-note { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+  .item-warn {
+    font-size: 12px; color: var(--warn-ink); margin-top: 5px; line-height: 1.55;
+    background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; font-weight: 600;
+  }
+  .item-backup {
+    font-size: 11.5px; color: #6B5B3E; margin-top: 5px; line-height: 1.6;
+    background: #F1ECDF; padding: 6px 10px; border-radius: 8px;
+  }
+
+  /* Calendar view */
+  .cal-month-label {
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: 16px; font-weight: 700; margin-bottom: 10px; color: var(--ink);
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .cal-dow {
+    font-size: 11px; color: var(--faint); text-align: center; font-weight: 600; padding-bottom: 4px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    cursor: default;
+    position: relative;
+  }
+  .cal-cell.empty { border: none; background: transparent; }
+  .cal-cell.trip { cursor: pointer; transition: transform 0.1s; }
+  .cal-cell.trip:hover { transform: scale(1.05); }
+  .cal-cell.aomori { background: var(--pine-soft); border-color: var(--pine); color: var(--pine); font-weight: 700; }
+  .cal-cell.sendai { background: var(--plum-soft); border-color: var(--plum); color: var(--plum); font-weight: 700; }
+  .cal-daynum { font-size: 14px; }
+  .cal-tag { font-size: 8.5px; margin-top: 2px; }
+  .cal-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 18px; flex-wrap: wrap; }
+  .cal-legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* Food/buy section */
+  h3.section-title {
+    font-family: Georgia, "Noto Serif TC", serif;
+    font-size: 18px; margin-bottom: 14px; font-weight: 700;
+  }
+  .food-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  .food-col-label { font-size: 11px; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.08em; }
+  .food-col-label.aomori { color: var(--pine); }
+  .food-col-label.sendai { color: var(--plum); }
+  .food-item {
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid;
+  }
+  .food-item.aomori { background: var(--pine-tint); border-color: #1F4D3D22; }
+  .food-item.sendai { background: var(--plum-tint); border-color: #8B3A4A22; }
+  .food-item-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+  .food-item-name { font-size: 12.5px; font-weight: 600; }
+  .food-item-price { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .food-item-note { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .food-item-where { font-size: 10.5px; color: var(--faint); margin-top: 3px; }
+  .food-item-where a { color: var(--amber); text-decoration: none; }
+  .food-item-where a:hover { text-decoration: underline; }
+
+  .warn-box { background: var(--warn-bg); border-radius: 14px; padding: 14px 16px; margin-top: 8px; }
+  .warn-box-title { font-size: 13px; font-weight: 700; color: var(--warn-ink); margin-bottom: 6px; }
+  .warn-box-text { font-size: 12.5px; color: #5B2424; line-height: 1.7; }
+
+  /* Cost */
+  .cost-toggle { display: flex; gap: 6px; margin-bottom: 16px; }
+  .cost-total-card { background: #EFE9DC; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+  .cost-total-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .cost-total-main { display: flex; align-items: baseline; gap: 10px; }
+  .cost-total-val { font-size: 30px; font-weight: 800; font-family: ui-monospace, monospace; }
+  .cost-total-per { font-size: 13px; color: var(--muted); }
+  .cost-total-ntd { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .cost-row {
+    display: flex; justify-content: space-between; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
+  }
+  .cost-row-day { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 10px; }
+  .cost-row-item { font-size: 13px; color: var(--ink); }
+  .cost-row-amount { font-size: 13px; font-weight: 600; font-family: ui-monospace, monospace; }
+  .cost-note { font-size: 11.5px; color: var(--faint); margin-top: 14px; line-height: 1.7; }
+
+  footer { text-align: center; margin-top: 32px; font-size: 11px; color: #B0A690; }
+
+  @media (max-width: 480px) {
+    .food-cols { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="h-row">
+      <span class="h-emoji">🍎</span>
+      <h1>青森・仙台</h1>
+      <span class="h-emoji">💜</span>
+    </div>
+    <div class="h-dates">2026.06.22 — 06.26 ・ 5 天 4 夜</div>
+    <div class="hotel-row">
+      <span class="pill pill-aomori">🏨 ReLabo -Medical Spa &amp; Stay- ・ 6/22→6/24</span>
+      <span class="pill pill-sendai">🏨 Hotel GrandBach Sendai ・ 6/24→6/26</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="itinerary">每日行程</button>
+    <button class="tab-btn" data-tab="food">必吃必買</button>
+    <button class="tab-btn" data-tab="cost">交通費</button>
+  </div>
+
+  <!-- ITINERARY TAB -->
+  <div class="tab-panel active" id="panel-itinerary">
+
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="list">📋 清單檢視</button>
+      <button class="view-btn" data-view="calendar">📅 日曆檢視</button>
+    </div>
+
+    <!-- Calendar view -->
+    <div id="view-calendar" style="display:none;">
+      <div class="cal-month-label">2026年6月</div>
+      <div class="cal-legend">
+        <div class="cal-legend-item"><span class="legend-dot" style="background:#1F4D3D"></span>青森</div>
+        <div class="cal-legend-item"><span class="legend-dot" style="background:#8B3A4A"></span>仙台</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <!-- List view -->
+    <div id="view-list">
+      <div class="day-chips" id="day-chips"></div>
+      <div id="day-card-container"></div>
+    </div>
+  </div>
+
+  <!-- FOOD TAB -->
+  <div class="tab-panel" id="panel-food">
+    <h3 class="section-title">🎁 必買伴手禮</h3>
+    <div class="food-cols" id="buy-cols"></div>
+    <h3 class="section-title">🍜 必吃美食</h3>
+    <div class="food-cols" id="eat-cols"></div>
+    <div class="warn-box">
+      <div class="warn-box-title">⚠️ 台灣海關提醒</div>
+      <div class="warn-box-text">
+        含實體肉塊的真空包裝牛舌、肉乾絕對禁止帶回台灣，違規最高罰新台幣20萬元。想帶牛舌風味紀念品，請選擇<strong>牛舌仙貝、牛舌口味餅乾</strong>等不含肉塊的加工零食。
+      </div>
+    </div>
+  </div>
+
+  <!-- COST TAB -->
+  <div class="tab-panel" id="panel-cost">
+    <div class="cost-toggle">
+      <button class="view-btn active" data-cost="2">2人合計</button>
+      <button class="view-btn" data-cost="1">單人價</button>
+    </div>
+    <div class="cost-total-card">
+      <div class="cost-total-label" id="cost-total-label">全程交通費合計（2人，不含機票）</div>
+      <div class="cost-total-main">
+        <span class="cost-total-val" id="cost-total-val">¥36,980</span>
+        <span class="cost-total-per" id="cost-total-per">平均每人 ¥18,490</span>
+      </div>
+      <div class="cost-total-ntd" id="cost-total-ntd">約 NT$7,877</div>
+    </div>
+    <div id="cost-rows"></div>
+    <div class="cost-note">
+      ＊ Day 3 新幹線已採用えきねっと「トクだ值14」優惠估算（原價約¥23,280/人）。<br>
+      ＊ Day 4 已改用地下鐵方案，比計程車省約¥2,000–3,000（2人）。
+    </div>
+  </div>
+
+  <footer>青森・仙台 旅遊行程表 ・ 祝旅途愉快</footer>
+</div>
+
+<script>
+function mapLink(query) {
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+}
+function mapA(query, label) {
+  label = label || "地圖";
+  return '<a class="map-link" href="' + mapLink(query) + '" target="_blank" rel="noopener">📍 ' + label + '</a>';
+}
+
+const DAYS = [
+  {
+    id: 1, date: "6/22 (一)", region: "aomori", title: "台北 → 青森", sub: "落地・睡魔之家・A-FACTORY",
+    morning: [
+      { t: "09:55", text: "BR122 台北起飛" },
+    ],
+    afternoon: [
+      { t: "14:20", text: "抵達青森機場" },
+      { t: "15:00", text: "機場巴士抵青森車站", trans: "巴士 35–45分・¥980/人" },
+      { t: "15:00", text: "入住 ReLabo -Medical Spa &amp; Stay-", map: "ReLabo Medical Spa and Stay Aomori" },
+      { t: "15:30", text: "睡魔之家 ねぶたの家 ワ・ラッセ", trans: "步行1分", map: "ねぶたの家 ワ・ラッセ", note: "2層樓挑高展示4台大型睡魔燈籠，約40–50分" },
+      { t: "16:20", text: "A-FACTORY", trans: "步行3分", map: "A-FACTORY 青森", note: "蘋果氣泡酒、蘋果派、蘋果乾" },
+      { t: "17:00", text: "ASPAM 觀光物產館", trans: "步行10分", map: "青森県観光物産館アスパム" },
+    ],
+    evening: [
+      { t: "18:30", text: "晚餐：青森港 海の食堂 大福丸", map: "青森港 海の食堂 大福丸", note: "需提前1–2天訂位 017-752-1131・每週三公休・有跳人秀＋津輕三味線演奏", backup: "備案：魚鮮水産（個室）／青森きっちんPOPE（輕食海鮮丼）／古川通鄉土料理" },
+    ],
+  },
+  {
+    id: 2, date: "6/23 (二)", region: "aomori", title: "奧入瀨溪流・十和田湖", sub: "女生步調輕鬆版",
+    morning: [
+      { t: "09:00", text: "湖4號巴士・青森車站出發", trans: "JR巴士東北・約2hr" },
+      { t: "11:01", text: "奧入瀨溪流館下車，開始步行", map: "奥入瀬渓流館", note: "溪流館→石戶→馬門岩→雲井之瀑→銚子大瀑布，約3km・90–100分" },
+    ],
+    afternoon: [
+      { t: "13:24", text: "湖82號・銚子大瀑布搭車往十和田湖", map: "銚子大滝" },
+      { t: "13:45", text: "抵達十和田湖（休屋），午餐", map: "十和田湖 休屋" },
+      { t: "14:05", text: "十和田湖遊覽船 54便", trans: "周遊約50分・¥1,760/人，出示巴士票−¥100" },
+      { t: "15:30", text: "湖87號・十和田湖返回青森" },
+    ],
+    evening: [
+      { t: "17:30", text: "回青森，晚餐 ＋ ReLabo 溫泉 Spa" },
+    ],
+  },
+  {
+    id: 3, date: "6/24 (三)", region: "aomori", title: "青森 → 仙台", sub: "文化巡禮・新幹線移動",
+    morning: [
+      { t: "08:30", text: "退房準備，行李寄放" },
+      { t: "09:00", text: "古川市場 のっけ丼早餐", trans: "步行10分", map: "青森魚菜センター 古川市場" },
+      { t: "10:00", text: "廣田神社", trans: "步行15分", map: "廣田神社 青森", note: "病厄除・結緣信仰，蘋果造型御守與手水舍" },
+      { t: "11:00", text: "青森駅前郵便局 寄國際包裹", map: "青森駅前郵便局", note: "建議多留20–30分填寫海關申報單" },
+    ],
+    afternoon: [
+      { t: "11:50", text: "青函連絡船 八甲田丸", trans: "步行8分", map: "青函連絡船メモリアルシップ八甲田丸", note: "¥510・退役連絡船改建博物館，約50分" },
+      { t: "12:40", text: "午餐（車站周邊輕食）" },
+      { t: "14:00", text: "回 ReLabo 取行李" },
+      { t: "15:00", text: "青森駅 → 新青森駅", trans: "JR奧羽本線 約5分", warn: "新幹線在「新青森駅」發車，非市區「青森駅」！" },
+      { t: "16:17", text: "はやぶさ：新青森 → 仙台", trans: "約1hr38分", note: "建議えきねっと トクだ值14 提前14天購票，省25%" },
+    ],
+    evening: [
+      { t: "17:55", text: "抵達仙台" },
+      { t: "18:10", text: "入住 Hotel GrandBach Sendai", trans: "東口步行5分", map: "Hotel GrandBach Sendai" },
+      { t: "18:45", text: "晚餐：牛たん通り（仙台駅3F）", trans: "新幹線改札步行1分", map: "仙台駅 牛たん通り", note: "利久／善治郎／伊達の牛たん本舗 任選" },
+    ],
+  },
+  {
+    id: 4, date: "6/25 (四)", region: "sendai", title: "仙台", sub: "紫陽花・仙台牛・一番町",
+    morning: [
+      { t: "08:30", text: "飯店出發" },
+      { t: "09:00", text: "前往資福寺", trans: "地下鐵南北線 仙台駅→北仙台駅 約7分・¥250/人", note: "北仙台駅步行15分可達，沿路是北山五山散策路線" },
+      { t: "09:30", text: "資福寺・紫陽花寺", map: "資福寺 仙台", note: "約1,200株紫陽花，免費。2026年活動期 6/20–6/28，正好遇上" },
+    ],
+    afternoon: [
+      { t: "11:00", text: "地下鐵返回仙台駅 → 一番町" },
+      { t: "11:30", text: "午餐：大同苑 一番町店", map: "大同苑 仙台一番町店", note: "仙台牛Stamina午餐 ¥1,375起・11:30–14:30", backup: "備案：肉源仙台店（宮城野通駅2分）／炙り家ふじ仙（一番町）／仔虎國分町店（米澤牛）" },
+      { t: "13:00", text: "一番町逛街：藤崎 → 一番町商店街 → 仙台三越", map: "藤崎 仙台", note: "精品百貨＋アーケード＋伴手禮甜點" },
+    ],
+    evening: [
+      { t: "17:00", text: "回仙台駅 S-PAL 補貨", map: "S-PAL 仙台" },
+      { t: "18:30", text: "晚餐：逛街周邊隨興選擇" },
+    ],
+  },
+  {
+    id: 5, date: "6/26 (五)", region: "sendai", title: "仙台 → 台北", sub: "最後採購・返程",
+    morning: [
+      { t: "09:00", text: "飯店早餐" },
+      { t: "10:30", text: "退房" },
+      { t: "11:00", text: "S-PAL 仙台最後採購", map: "S-PAL 仙台", note: "萩之月、牛舌仙貝、毛豆甜點等" },
+    ],
+    afternoon: [
+      { t: "12:30", text: "車站周邊輕食午餐" },
+      { t: "13:30", text: "仙台空港アクセス線", trans: "快速17分・¥660/人・20分一班直達" },
+      { t: "14:00", text: "抵達仙台空港，辦理登機", map: "仙台空港" },
+    ],
+    evening: [
+      { t: "16:05", text: "BR117 仙台起飛" },
+      { t: "18:55", text: "抵達台北桃園" },
+    ],
+  },
+];
+
+const MUST_BUY = {
+  aomori: [
+    { name: "Patissier's 蘋果派", price: "¥1,150/5入", note: "全國菓子大博覽會金賞，蘋果味濃郁", where: "新青森駅・A-FACTORY" },
+    { name: "蘋果乾", price: "¥500–800", note: "脆口酥香，台灣少見口感", where: "ASPAM・A-FACTORY" },
+    { name: "大蒜仙貝", price: "¥680/100g", note: "田子町大蒜，厚切油炸微辣", where: "新青森駅・A-FACTORY" },
+    { name: "葉とらずりんご蘋果汁", price: "小瓶罐裝", note: "在地人私心推薦，常溫保存", where: "A-FACTORY" },
+    { name: "蘋果氣泡酒 AOMORI CIDRE", price: "¥800起", note: "大人限定蘋果風味", where: "A-FACTORY" },
+  ],
+  sendai: [
+    { name: "萩之月", price: "依包裝", note: "日本20世紀代表伴手禮，冰過更好吃", where: "S-PAL・仙台機場" },
+    { name: "喜久福（生奶油大福）", price: "依包裝", note: "毛豆泥／抹茶／焙茶口味", where: "S-PAL B1", warn: "需冷藏" },
+    { name: "牛舌仙貝", price: "¥600–1,800", note: "高級版洋芋片口感", where: "仙台駅おみやげ処仙台", ok: "可帶回台灣" },
+    { name: "毛豆麻糬／餅乾（ずんだ系列）", price: "¥650–900", note: "清香不死甜，獨立包裝", where: "喜久水庵・ずんだ茶寮" },
+    { name: "竹葉魚板", price: "¥1,000–3,000", note: "鹹食代表，適合不愛甜食的長輩", where: "阿部蒲鉾店本店" },
+    { name: "宮城地酒 浦霞／一ノ蔵", price: "小瓶款可選", note: "「すず音」氣泡清酒微甜好入口", where: "S-PAL仙台" },
+  ],
+};
+
+const MUST_EAT = {
+  aomori: [
+    { name: "古川市場 のっけ丼", price: "¥1,500–2,500", note: "自選海鮮配料拼丼飯" },
+    { name: "青森きっちんPOPE 海鮮丼", price: "¥950–2,300", note: "車站步行2分，咖啡廳式裝潢" },
+    { name: "貝燒味噌", price: "依店家", note: "大顆干貝連殼燒烤＋味噌調味" },
+  ],
+  sendai: [
+    { name: "仙台牛舌定食", price: "¥1,800–3,500", note: "厚切熟成，直火炙烤" },
+    { name: "毛豆泥聖代／奶昔", price: "¥500–800", note: "仙台駅3F牛舌通入口，鄰近新幹線月台" },
+    { name: "葫蘆炸魚板", price: "¥200–400/支", note: "現炸熱騰騰，邊逛邊吃" },
+  ],
+};
+
+// amounts stored as 2-person totals (JPY)
+const COST = [
+  { day: "Day 1", item: "機場巴士", amount2: 1960 },
+  { day: "Day 2", item: "湖號巴士＋遊覽船", amount2: 14860 },
+  { day: "Day 3", item: "青森→新青森＋新幹線（トクだ值14）", amount2: 17840 },
+  { day: "Day 4", item: "仙台地下鐵（資福寺往返）", amount2: 1000 },
+  { day: "Day 5", item: "仙台空港アクセス線", amount2: 1320 },
+];
+
+const TWD_RATE = 0.213;
+
+/* ---------- render itinerary list ---------- */
+const dayChips = document.getElementById("day-chips");
+const dayCardContainer = document.getElementById("day-card-container");
+let activeDay = 0;
+
+function renderItem(it) {
+  let html = '<div class="item-row">';
+  html += '<div class="item-time">' + it.t + '</div>';
+  html += '<div class="item-body">';
+  html += '<div class="item-text">' + it.text;
+  if (it.map) html += mapA(it.map);
+  if (it.trans) html += ' <span class="pill pill-default">' + it.trans + '</span>';
+  html += '</div>';
+  if (it.note) html += '<div class="item-note">' + it.note + '</div>';
+  if (it.warn) html += '<div class="item-warn">⚠ ' + it.warn + '</div>';
+  if (it.backup) html += '<div class="item-backup">' + it.backup + '</div>';
+  html += '</div></div>';
+  return html;
+}
+
+function renderTimeBlock(label, items, region) {
+  if (!items || items.length === 0) return "";
+  let html = '<div class="time-block">';
+  html += '<div class="tb-label ' + region + '">' + label + '</div>';
+  items.forEach(it => { html += renderItem(it); });
+  html += '</div>';
+  return html;
+}
+
+function renderDayCard(day) {
+  let html = '<div class="day-card">';
+  html += '<div class="day-head ' + day.region + '">';
+  html += '<span class="day-num ' + day.region + '">Day ' + day.id + '</span>';
+  html += '<span class="day-date">' + day.date + '</span>';
+  html += '<span class="pill ' + (day.region === 'aomori' ? 'pill-aomori' : 'pill-sendai') + '">' + (day.region === 'aomori' ? '青森' : '仙台') + '</span>';
+  html += '<span class="day-title">' + day.title + '</span>';
+  html += '</div>';
+  html += '<div class="day-body">';
+  html += '<div class="day-sub">' + day.sub + '</div>';
+  html += renderTimeBlock('早', day.morning, day.region);
+  html += renderTimeBlock('中', day.afternoon, day.region);
+  html += renderTimeBlock('晚', day.evening, day.region);
+  html += '</div></div>';
+  return html;
+}
+
+function renderDayChips() {
+  dayChips.innerHTML = DAYS.map((d, i) =>
+    '<button class="day-chip' + (i === activeDay ? ' active ' + d.region : '') + '" data-day="' + i + '">Day ' + d.id + ' · ' + d.date + '</button>'
+  ).join("");
+  dayChips.querySelectorAll(".day-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeDay = parseInt(btn.dataset.day, 10);
+      renderDayChips();
+      dayCardContainer.innerHTML = renderDayCard(DAYS[activeDay]);
+    });
+  });
+}
+
+renderDayChips();
+dayCardContainer.innerHTML = renderDayCard(DAYS[activeDay]);
+
+/* ---------- calendar view ---------- */
+function renderCalendar() {
+  const grid = document.getElementById("cal-grid");
+  const dow = ["日", "一", "二", "三", "四", "五", "六"];
+  let html = dow.map(d => '<div class="cal-dow">' + d + '</div>').join("");
+
+  // June 2026: June 1 2026 is a Monday. Build full month grid.
+  const firstDayOfWeek = 1; // Mon
+  const daysInMonth = 30;
+  const tripDayByDate = {};
+  DAYS.forEach(d => {
+    const dateNum = parseInt(d.date.match(/(\d+)\/(\d+)/)[2], 10);
+    tripDayByDate[dateNum] = d;
+  });
+
+  for (let i = 0; i < firstDayOfWeek; i++) html += '<div class="cal-cell empty"></div>';
+  for (let dateNum = 1; dateNum <= daysInMonth; dateNum++) {
+    const trip = tripDayByDate[dateNum];
+    if (trip) {
+      html += '<div class="cal-cell trip ' + trip.region + '" data-day="' + (trip.id - 1) + '">';
+      html += '<div class="cal-daynum">' + dateNum + '</div>';
+      html += '<div class="cal-tag">Day ' + trip.id + '</div>';
+      html += '</div>';
+    } else {
+      html += '<div class="cal-cell"><div class="cal-daynum" style="color:#B0A690">' + dateNum + '</div></div>';
+    }
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll(".cal-cell.trip").forEach(cell => {
+    cell.addEventListener("click", () => {
+      activeDay = parseInt(cell.dataset.day, 10);
+      switchView("list");
+      renderDayChips();
+      dayCardContainer.innerHTML = renderDayCard(DAYS[activeDay]);
+    });
+  });
+}
+renderCalendar();
+
+function switchView(view) {
+  document.querySelectorAll(".view-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.getElementById("view-list").style.display = view === "list" ? "block" : "none";
+  document.getElementById("view-calendar").style.display = view === "calendar" ? "block" : "none";
+}
+document.querySelectorAll(".view-btn[data-view]").forEach(btn => {
+  btn.addEventListener("click", () => switchView(btn.dataset.view));
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ---------- food/buy ---------- */
+function renderFoodCol(label, region, items) {
+  let html = '<div>';
+  html += '<div class="food-col-label ' + region + '">' + label + '</div>';
+  items.forEach(it => {
+    html += '<div class="food-item ' + region + '">';
+    html += '<div class="food-item-top"><span class="food-item-name">' + it.name + '</span><span class="food-item-price">' + it.price + '</span></div>';
+    html += '<div class="food-item-note">' + it.note + '</div>';
+    if (it.where) html += '<div class="food-item-where">📍 ' + it.where + ' ' + mapA(it.where, '地圖') + '</div>';
+    if (it.warn) html += '<span class="pill pill-warn" style="margin-top:4px;display:inline-block">' + it.warn + '</span>';
+    if (it.ok) html += '<span class="pill pill-ok" style="margin-top:4px;display:inline-block">' + it.ok + '</span>';
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+document.getElementById("buy-cols").innerHTML =
+  renderFoodCol("青森", "aomori", MUST_BUY.aomori) + renderFoodCol("仙台", "sendai", MUST_BUY.sendai);
+document.getElementById("eat-cols").innerHTML =
+  renderFoodCol("青森", "aomori", MUST_EAT.aomori) + renderFoodCol("仙台", "sendai", MUST_EAT.sendai);
+
+/* ---------- cost ---------- */
+let costMode = 2; // 2 or 1 (per person)
+
+function renderCost() {
+  const totalJPY2 = COST.reduce((s, c) => s + c.amount2, 0);
+  const divisor = costMode === 1 ? 2 : 1;
+  const totalJPY = totalJPY2 / divisor;
+  const totalNTD = Math.round(totalJPY * TWD_RATE);
+
+  document.getElementById("cost-total-label").textContent =
+    costMode === 2 ? "全程交通費合計（2人，不含機票）" : "全程交通費（單人，不含機票）";
+  document.getElementById("cost-total-val").textContent = "¥" + totalJPY.toLocaleString();
+  document.getElementById("cost-total-per").textContent =
+    costMode === 2 ? "平均每人 ¥" + Math.round(totalJPY2 / 2).toLocaleString() : "";
+  document.getElementById("cost-total-ntd").textContent = "約 NT$" + totalNTD.toLocaleString();
+
+  document.getElementById("cost-rows").innerHTML = COST.map(c => {
+    const amt = c.amount2 / divisor;
+    return '<div class="cost-row">' +
+      '<div><span class="cost-row-day">' + c.day + '</span><span class="cost-row-item">' + c.item + '</span></div>' +
+      '<span class="cost-row-amount">¥' + amt.toLocaleString() + '</span>' +
+      '</div>';
+  }).join("");
+}
+renderCost();
+
+document.querySelectorAll(".view-btn[data-cost]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".view-btn[data-cost]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    costMode = parseInt(btn.dataset.cost, 10);
+    renderCost();
+  });
+});
+</script>
+</body>
+</html>
