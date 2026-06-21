@@ -209,6 +209,8 @@
   }
   .map-link:hover { text-decoration: underline; }
   .item-note { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+  .item-note a { color: var(--amber); text-decoration: none; font-weight: 600; }
+  .item-note a:hover { text-decoration: underline; }
   .item-warn {
     font-size: 12px; color: var(--warn-ink); margin-top: 5px; line-height: 1.55;
     background: var(--warn-bg); padding: 6px 10px; border-radius: 8px; font-weight: 600;
@@ -384,7 +386,7 @@
     </div>
     <div id="cost-rows"></div>
     <div class="cost-note">
-      ＊ Day 3 新幹線已採用えきねっと「トクだ值14」優惠估算（原價約¥23,280/人）。<br>
+      ＊ Day 3 新幹線票價為實際購入金額：えきねっと新幹線eチケット ¥11,440/人（選紙本票領取，已較原價¥11,640折抵¥200）。<br>
       ＊ Day 4 已改用地下鐵方案，比計程車省約¥2,000–3,000（2人）。
     </div>
   </div>
@@ -405,6 +407,9 @@ const DAYS = [
   {
     id: 1, date: "6/22 (一)", region: "aomori", title: "台北 → 青森", sub: "落地・睡魔之家・A-FACTORY",
     morning: [
+      { t: "06:45", text: "大橋頭站出發", map: "捷運大橋頭站", note: "中和新蘆線→台北車站（約8–10分）→站內轉乘機捷（約5–8分）" },
+      { t: "07:00", text: "台北車站搭機捷直達車（紫線）往機場第二航廈", note: "直達車約39分。<a href=\"https://tymc.traffictw.com/timetable\" target=\"_blank\" rel=\"noopener\">桃園機捷時刻表查詢 ↗</a>" },
+      { t: "07:40", text: "抵達機場第二航廈", note: "BR122 09:55起飛，提前約2hr10min抵達" },
       { t: "09:55", text: "BR122 台北起飛" },
     ],
     afternoon: [
@@ -422,7 +427,7 @@ const DAYS = [
   {
     id: 2, date: "6/23 (二)", region: "aomori", title: "奧入瀨溪流・十和田湖", sub: "女生步調輕鬆版",
     morning: [
-      { t: "09:00", text: "湖4號巴士・青森車站出發", trans: "JR巴士東北・約2hr" },
+      { t: "09:00", text: "湖4號巴士・青森車站出發", trans: "JR巴士東北・約2hr", note: "出發前再次確認當天時刻表：<a href=\"https://www.jrbustohoku.co.jp/towadako-oirase/ct/\" target=\"_blank\" rel=\"noopener\">JR巴士東北「湖號」官方時刻表 ↗</a>" },
       { t: "11:01", text: "奧入瀨溪流館下車，開始步行", map: "奥入瀬渓流館", note: "溪流館→石戶→馬門岩→雲井之瀑→銚子大瀑布，約3km・90–100分" },
     ],
     afternoon: [
@@ -447,8 +452,9 @@ const DAYS = [
       { t: "11:50", text: "青函連絡船 八甲田丸", trans: "步行8分", map: "青函連絡船メモリアルシップ八甲田丸", note: "¥510・退役連絡船改建博物館，約50分" },
       { t: "12:40", text: "午餐（車站周邊輕食）" },
       { t: "14:00", text: "回 ReLabo 取行李" },
-      { t: "15:00", text: "青森駅 → 新青森駅", trans: "JR奧羽本線 約5分", warn: "新幹線在「新青森駅」發車，非市區「青森駅」！" },
-      { t: "16:17", text: "はやぶさ：新青森 → 仙台", trans: "約1hr38分", note: "建議えきねっと トクだ值14 提前14天購票，省25%" },
+      { t: "14:45", text: "青森駅 → 新青森駅", trans: "JR奧羽本線 約5分", warn: "新幹線在「新青森駅」發車，非市區「青森駅」！" },
+      { t: "14:55", text: "新青森駅 指定席券売機 換取紙本車票", note: "已訂好えきねっと新幹線eチケット（¥11,440/人），選紙本票需用訂票時的信用卡本人卡片換票，預留15–20分鐘緩衝" },
+      { t: "16:17", text: "はやぶさ：新青森 → 仙台", trans: "約1hr38分" },
     ],
     evening: [
       { t: "17:55", text: "抵達仙台" },
@@ -482,7 +488,7 @@ const DAYS = [
     ],
     afternoon: [
       { t: "12:30", text: "車站周邊輕食午餐" },
-      { t: "13:30", text: "仙台空港アクセス線", trans: "快速17分・¥660/人・20分一班直達" },
+      { t: "13:30", text: "仙台空港アクセス線", trans: "快速17分・¥660/人・20分一班直達", note: "出發前查當天班次：<a href=\"https://www.senat.co.jp/timetable\" target=\"_blank\" rel=\"noopener\">仙台空港アクセス線 官方時刻表 ↗</a>" },
       { t: "14:00", text: "抵達仙台空港，辦理登機", map: "仙台空港" },
     ],
     evening: [
@@ -527,7 +533,7 @@ const MUST_EAT = {
 const COST = [
   { day: "Day 1", item: "機場巴士", amount2: 1960 },
   { day: "Day 2", item: "湖號巴士＋遊覽船", amount2: 14860 },
-  { day: "Day 3", item: "青森→新青森＋新幹線（トクだ值14）", amount2: 17840 },
+  { day: "Day 3", item: "青森→新青森＋新幹線（eチケット ¥11,440/人）", amount2: 23260 },
   { day: "Day 4", item: "仙台地下鐵（資福寺往返）", amount2: 1000 },
   { day: "Day 5", item: "仙台空港アクセス線", amount2: 1320 },
 ];
